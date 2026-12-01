@@ -1,5 +1,6 @@
 {
   "scripts": {
-    "run": "python3 -m http.server 3000 --bind 0.0.0.0 --directory prototypes"
+    "setup": "export DEBIAN_FRONTEND=noninteractive; apt-get update -qq && apt-get install -y -qq --no-install-recommends php-cli php-mysql php-mbstring php-gd mariadb-server mariadb-client && service mariadb start && sleep 3 && mariadb -e \"CREATE DATABASE IF NOT EXISTS sedmoy_potok CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; CREATE USER IF NOT EXISTS 'potok'@'localhost' IDENTIFIED BY 'potok'; CREATE USER IF NOT EXISTS 'potok'@'127.0.0.1' IDENTIFIED BY 'potok'; GRANT ALL PRIVILEGES ON sedmoy_potok.* TO 'potok'@'localhost'; GRANT ALL PRIVILEGES ON sedmoy_potok.* TO 'potok'@'127.0.0.1';\" && (test -f .env || sed 's/^DB_PASS=$/DB_PASS=potok/' .env.example > .env) && php bin/install.php && php bin/import.php && ADMIN_PASSWORD=potok-demo-2026 php bin/create-admin.php admin@sedmoy-potok.local Администратор",
+    "run": "(service mariadb status >/dev/null 2>&1 || service mariadb start) && sleep 2 && php bin/install.php && php -d upload_max_filesize=6M -d post_max_size=8M -S 0.0.0.0:3000 -t public public/index.php"
   }
 }

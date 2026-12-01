@@ -1,2 +1,4 @@
-__pycache__/
-*.pyc
+.env
+/public/uploads/*
+!/public/uploads/.htaccess
+!/public/uploads/.gitkeep
