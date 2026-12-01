@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sedmoy Potok — three design directions</title>
+<style>
+  :root { --bg: #F6F6F4; --ink: #16171A; --ink-2: #55585F; --line: #D9DAD6; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px clamp(16px, 4vw, 48px) 64px; background: var(--bg); color: var(--ink); font: 400 15px/1.55 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  h1 { margin: 0 0 8px; font-size: 28px; line-height: 1.2; font-weight: 600; }
+  h2 { margin: 20px 0 4px; font-size: 20px; line-height: 1.25; font-weight: 600; }
+  p { margin: 0; }
+  a { color: inherit; }
+  .intro { max-width: 72ch; color: var(--ink-2); }
+  .options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 32px; }
+  .shot { position: relative; display: block; aspect-ratio: 16 / 11; overflow: hidden; border: 1px solid var(--line); background: #fff; container-type: inline-size; }
+  /* A live 1440px-wide page scaled down to the column, so previews never go stale. */
+  .shot iframe { width: 1440px; height: 990px; border: 0; transform: scale(calc(100cqw / 1440px)); transform-origin: 0 0; pointer-events: none; }
+  .shot:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .why { color: var(--ink-2); }
+  dl { display: grid; grid-template-columns: 72px 1fr; gap: 8px 12px; margin: 16px 0 0; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14px; }
+  dt { color: var(--ink-2); }
+  dd { margin: 0; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 8px 12px; }
+  .swatches span { display: inline-flex; align-items: center; gap: 6px; font: 13px/1 ui-monospace, 'SF Mono', Menlo, monospace; }
+  .swatches i { width: 16px; height: 16px; border: 1px solid rgba(0, 0, 0, .2); }
+  .links { display: flex; gap: 16px; margin-top: 16px; font-weight: 600; }
+  @media (max-width: 1000px) { .options { grid-template-columns: 1fr; max-width: 640px; } }
+</style>
+</head>
+<body>
+<h1>Sedmoy Potok — three design directions</h1>
+<p class="intro">Each direction is a standalone static prototype: a homepage with the category filter bar and one article. Headlines, copy, dates, view and like counts and photos come from <code>data/sedmoy_potok_posts.json</code>. Author names and comments are placeholders, because the export has none.</p>
+
+<div class="options">
+  <section>
+    <a class="shot" href="polosa/index.html" aria-label="Open direction 1, Polosa"><iframe src="polosa/index.html" title="" loading="lazy" tabindex="-1"></iframe></a>
+    <h2>1. «Полоса» — broadsheet</h2>
+    <p class="why">A school paper that takes itself seriously. Column rules instead of cards, condensed serif headlines, podcast quotes set as pull quotes.</p>
+    <dl>
+      <dt>Colour</dt>
+      <dd class="swatches"><span><i style="background:#F4F0E8"></i>#F4F0E8</span><span><i style="background:#15120E"></i>#15120E</span><span><i style="background:#1E3FC2"></i>#1E3FC2</span></dd>
+      <dt>Type</dt>
+      <dd>Noto Serif Display, Literata, Golos Text</dd>
+    </dl>
+    <p class="links"><a href="polosa/index.html">Homepage</a><a href="polosa/article.html">Article</a></p>
+  </section>
+
+  <section>
+    <a class="shot" href="stengazeta/index.html" aria-label="Open direction 2, Stengazeta"><iframe src="stengazeta/index.html" title="" loading="lazy" tabindex="-1"></iframe></a>
+    <h2>2. «Стенгазета» — zine</h2>
+    <p class="why">The school wall newspaper, loud. Squared notebook paper, pinned sheets with hard edges, a red pen and a yellow highlighter. Keeps the upper-case voice of the posts.</p>
+    <dl>
+      <dt>Colour</dt>
+      <dd class="swatches"><span><i style="background:#FBFAF5"></i>#FBFAF5</span><span><i style="background:#111111"></i>#111111</span><span><i style="background:#DC241F"></i>#DC241F</span><span><i style="background:#FFE83A"></i>#FFE83A</span></dd>
+      <dt>Type</dt>
+      <dd>Sofia Sans Extra Condensed, IBM Plex Sans, IBM Plex Mono</dd>
+    </dl>
+    <p class="links"><a href="stengazeta/index.html">Homepage</a><a href="stengazeta/article.html">Article</a></p>
+  </section>
+
+  <section>
+    <a class="shot" href="efir/index.html" aria-label="Open direction 3, Efir"><iframe src="efir/index.html" title="" loading="lazy" tabindex="-1"></iframe></a>
+    <h2>3. «Эфир» — broadcast grid</h2>
+    <p class="why">A control room for an outlet that mostly makes video. Dark hairline grid, a timecode on every item, an episode schedule, one signal blue from the existing logo.</p>
+    <dl>
+      <dt>Colour</dt>
+      <dd class="swatches"><span><i style="background:#0A0D13"></i>#0A0D13</span><span><i style="background:#EEF2F8"></i>#EEF2F8</span><span><i style="background:#4C82FF"></i>#4C82FF</span><span><i style="background:#FF5247"></i>#FF5247</span></dd>
+      <dt>Type</dt>
+      <dd>Unbounded, Onest, Martian Mono</dd>
+    </dl>
+    <p class="links"><a href="efir/index.html">Homepage</a><a href="efir/article.html">Article</a></p>
+  </section>
+</div>
+</body>
+</html>
