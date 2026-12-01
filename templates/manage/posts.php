@@ -3,7 +3,7 @@
     <h1 class="title"><?= $all ? 'Все материалы' : 'Мои материалы' ?> <span><?= num($total) ?></span></h1>
     <p class="sub"><?= $all ? 'Опубликованные и черновики всех авторов' : 'Опубликованные и черновики' ?></p>
   </div>
-  <a class="btn btn--primary" href="<?= url('/manage/posts/new') ?>"><?= icon('plus', 14) ?>Новый материал</a>
+  <a class="btn" href="<?= url('/manage/posts/new') ?>"><?= icon('plus', 14) ?>Новый материал</a>
 </header>
 
 <?php if ($posts === []): ?>

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Core\Config;
 use App\Core\Csrf;
+use App\Core\Request;
 use App\Core\Session;
 use App\Core\View;
 
@@ -31,6 +32,29 @@ function media(?string $path): string
         return '';
     }
     return preg_match('#^https?://#', $path) === 1 ? $path : url('/' . $path);
+}
+
+function origin(): string
+{
+    $configured = (string) Config::get('url', '');
+    return $configured !== '' ? $configured : Request::origin();
+}
+
+function absolute_url(string $path = '/', array $query = []): string
+{
+    return origin() . url($path, $query);
+}
+
+function absolute_media(?string $path): string
+{
+    $target = media($path);
+    return $target === '' || preg_match('#^https?://#', $target) === 1 ? $target : origin() . $target;
+}
+
+function theme(): string
+{
+    $value = Request::cookie('theme');
+    return in_array($value, ['light', 'dark'], true) ? $value : '';
 }
 
 function partial(string $template, array $data = []): string

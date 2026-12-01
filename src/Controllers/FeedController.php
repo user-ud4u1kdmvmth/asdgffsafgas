@@ -64,6 +64,8 @@ final class FeedController
             'page' => $page,
             'pages' => $pages,
             'query' => $query,
+            'canonical' => absolute_url('/', $query + ['page' => $page > 1 ? $page : null]),
+            'noindex' => $search !== '',
             'rail' => View::partial('partials/rail_feed', [
                 'podcast' => PostRepository::latestInCategory('podcasts', 1)[0] ?? null,
                 'stats' => PostRepository::stats(),

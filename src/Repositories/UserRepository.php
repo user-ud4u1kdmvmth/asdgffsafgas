@@ -38,6 +38,16 @@ final class UserRepository
         );
     }
 
+    public static function passwordHash(int $id): ?string
+    {
+        return Database::value('SELECT password_hash FROM users WHERE id = :id', ['id' => $id]);
+    }
+
+    public static function updateName(int $id, string $name): void
+    {
+        Database::run('UPDATE users SET name = :name WHERE id = :id', ['name' => $name, 'id' => $id]);
+    }
+
     public static function setRole(int $id, string $role): void
     {
         Database::run('UPDATE users SET role = :role WHERE id = :id', ['role' => $role, 'id' => $id]);

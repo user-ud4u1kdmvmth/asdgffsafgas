@@ -12,6 +12,11 @@ $current = static fn (string $key): string => $nav === $key ? ' aria-current="pa
       <img src="<?= asset('img/logo-96.png') ?>" width="32" height="32" alt="">
       <span><?= e(Config::get('name')) ?></span>
     </a>
+    <form class="theme" method="post" action="<?= url('/theme') ?>" data-theme-form data-cookie-path="<?= e(Config::get('base_path', '') . '/') ?>">
+      <?= csrf_field() ?>
+      <button class="icon-button theme__dark" type="submit" name="theme" value="dark" aria-label="Включить тёмную тему"><?= icon('moon') ?></button>
+      <button class="icon-button theme__light" type="submit" name="theme" value="light" aria-label="Включить светлую тему"><?= icon('sun') ?></button>
+    </form>
     <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="side-menu">
       <?= icon('bars') ?><span class="sr">Меню</span>
     </button>
@@ -51,6 +56,9 @@ $current = static fn (string $key): string => $nav === $key ? ' aria-current="pa
           <a href="<?= url('/manage/categories') ?>"<?= $current('manage:categories') ?>>
             <?= icon('layer-group') ?><span>Рубрики</span>
           </a>
+          <a href="<?= url('/manage/comments') ?>"<?= $current('manage:comments') ?>>
+            <?= icon('comments') ?><span>Комментарии</span>
+          </a>
           <a href="<?= url('/manage/users') ?>"<?= $current('manage:users') ?>>
             <?= icon('users') ?><span>Пользователи</span>
           </a>
@@ -63,10 +71,11 @@ $current = static fn (string $key): string => $nav === $key ? ' aria-current="pa
         <a class="btn btn--primary" href="<?= url('/register') ?>">Регистрация</a>
         <a class="btn" href="<?= url('/login') ?>"><?= icon('right-to-bracket', 14) ?>Войти</a>
       <?php else: ?>
-        <p class="side__user">
+        <a class="side__user" href="<?= url('/account') ?>"<?= $current('account') ?>>
           <b><?= e($user['name']) ?></b>
+          <?= icon('gear', 14) ?>
           <span><?= e(role_label($user['role'])) ?></span>
-        </p>
+        </a>
         <?php if (Auth::hasRole('editor')): ?>
           <a class="btn btn--primary" href="<?= url('/manage/posts/new') ?>"><?= icon('plus', 14) ?>Новый материал</a>
         <?php endif ?>
@@ -80,6 +89,7 @@ $current = static fn (string $key): string => $nav === $key ? ' aria-current="pa
     <p class="side__legal">
       <?= e(Config::get('legal')) ?>
       <a href="<?= e(Config::get('vk')) ?>" rel="noopener"><?= icon('vk', 14, 'brands') ?>ВКонтакте</a>
+      <a href="<?= url('/feed.xml') ?>"><?= icon('rss', 14) ?>RSS</a>
     </p>
   </div>
 </aside>

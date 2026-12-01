@@ -19,6 +19,20 @@ final class CommentRepository
         );
     }
 
+    public static function paginate(int $page, int $perPage): array
+    {
+        $total = (int) Database::value('SELECT COUNT(*) FROM comments');
+        $rows = Database::all(
+            'SELECT c.id, c.body, c.created_at, u.name AS user_name, u.email AS user_email,
+                    p.title AS post_title, p.slug AS post_slug
+             FROM comments c JOIN users u ON u.id = c.user_id JOIN posts p ON p.id = c.post_id
+             ORDER BY c.created_at DESC, c.id DESC
+             LIMIT :limit OFFSET :offset',
+            ['limit' => $perPage, 'offset' => ($page - 1) * $perPage]
+        );
+        return [$rows, $total];
+    }
+
     public static function find(int $id): ?array
     {
         return Database::one(

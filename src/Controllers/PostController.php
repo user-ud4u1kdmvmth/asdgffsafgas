@@ -45,6 +45,11 @@ final class PostController
         return View::render('post', [
             'title' => $post['title'] . ' — ' . Config::get('name'),
             'description' => $post['excerpt'],
+            'canonical' => absolute_url('/post/' . $post['slug']),
+            'ogType' => 'article',
+            'ogImage' => absolute_media($post['cover_path']),
+            'published' => $visible ? date_ru($post['published_at'], 'iso') : null,
+            'noindex' => !$visible,
             'nav' => 'category:' . $post['category_slug'],
             'post' => $post,
             'visible' => $visible,

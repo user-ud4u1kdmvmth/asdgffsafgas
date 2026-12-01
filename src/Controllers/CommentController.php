@@ -55,6 +55,9 @@ final class CommentController
         }
         CommentRepository::delete($id);
         flash('success', 'Комментарий удалён');
+        if (Request::input('back') === 'manage' && Auth::hasRole('admin')) {
+            redirect('/manage/comments');
+        }
         redirect('/post/' . $comment['post_slug'], [], 'comments');
     }
 }

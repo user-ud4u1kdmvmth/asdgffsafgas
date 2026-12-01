@@ -57,6 +57,23 @@ final class PostRepository
         );
     }
 
+    public static function latest(int $limit): array
+    {
+        return Database::all(
+            'SELECT ' . self::LIST_COLUMNS . self::JOINS . ' WHERE ' . self::VISIBLE
+            . ' ORDER BY p.published_at DESC, p.id DESC LIMIT :limit',
+            ['limit' => $limit]
+        );
+    }
+
+    public static function sitemap(): array
+    {
+        return Database::all(
+            'SELECT p.slug, p.published_at, p.updated_at FROM posts p WHERE ' . self::VISIBLE
+            . ' ORDER BY p.published_at DESC, p.id DESC'
+        );
+    }
+
     public static function latestDate(): ?string
     {
         return Database::value('SELECT MAX(p.published_at) FROM posts p WHERE ' . self::VISIBLE);

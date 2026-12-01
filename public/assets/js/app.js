@@ -10,6 +10,24 @@
     });
   }
 
+  var themeForm = document.querySelector('[data-theme-form]');
+  if (themeForm) {
+    themeForm.addEventListener('submit', function (event) {
+      var value = event.submitter ? event.submitter.value : '';
+      if (value !== 'dark' && value !== 'light') {
+        return;
+      }
+      event.preventDefault();
+      document.documentElement.setAttribute('data-theme', value);
+      document.cookie = 'theme=' + value + '; Path=' + themeForm.dataset.cookiePath + '; Max-Age=31536000; SameSite=Lax'
+        + (location.protocol === 'https:' ? '; Secure' : '');
+      var next = themeForm.querySelector('button[value="' + (value === 'dark' ? 'light' : 'dark') + '"]');
+      if (next) {
+        next.focus();
+      }
+    });
+  }
+
   var dialog = document.getElementById('confirm-dialog');
   var pending = null;
   document.querySelectorAll('form[data-confirm]').forEach(function (form) {

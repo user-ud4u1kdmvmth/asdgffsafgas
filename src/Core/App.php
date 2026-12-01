@@ -61,7 +61,7 @@ final class App
         while (ob_get_level() > 0) {
             ob_end_clean();
         }
-        http_response_code($status);
+        http_response_code($status === 419 ? 403 : $status);
         if ($status < 500) {
             try {
                 echo View::render('errors/error', $data);

@@ -49,6 +49,21 @@ final class Request
         return ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE ? null : $file;
     }
 
+    public static function cookie(string $key): string
+    {
+        $value = $_COOKIE[$key] ?? '';
+        return is_string($value) ? $value : '';
+    }
+
+    public static function origin(): string
+    {
+        $host = (string) ($_SERVER['HTTP_HOST'] ?? '');
+        if (preg_match('/^[A-Za-z0-9.-]+(:\d{1,5})?$/', $host) !== 1) {
+            $host = 'localhost';
+        }
+        return (self::isSecure() ? 'https' : 'http') . '://' . $host;
+    }
+
     public static function ip(): string
     {
         return (string) ($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0');

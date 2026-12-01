@@ -9,6 +9,7 @@ return [
     'description' => 'Новости, выпуски и подкасты школьного медиацентра Лицея №7 в Рубцовске',
     'legal' => 'МБОУ «Лицей №7», Рубцовск, Алтайский край',
     'vk' => 'https://vk.com/sedmoy_potok',
+    'url' => rtrim((string) Env::get('APP_URL', ''), '/'),
     'debug' => Env::get('APP_DEBUG', 'false') === 'true',
     'base_path' => rtrim((string) Env::get('APP_BASE_PATH', ''), '/'),
     'timezone' => Env::get('APP_TIMEZONE', 'Asia/Barnaul'),
