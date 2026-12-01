@@ -1,7 +1,9 @@
-"""Shared pieces for the three prototypes: page sets, icons, image and script helpers."""
+"""Shared pieces for the prototypes: page sets, icons, and markup every direction reuses."""
 import collections
+import re
+from pathlib import Path
 
-from content import CATEGORIES, esc, load_posts, num
+from content import CATEGORIES, esc, load_posts
 
 POSTS = load_posts()
 
@@ -26,46 +28,47 @@ LAST_POST = max(POSTS.values(), key=lambda p: p["when"])
 # Figures the outlet published about itself on its second birthday (post 1016).
 STATS = [("284,6 тыс.", "просмотров публикаций"), ("13,7 тыс.", "посетителей сообщества"),
          ("909", "подписчиков")]
+STATS_DATE = POSTS[BIRTHDAY]["date"]
 
 _tag_count = collections.Counter(t.lower() for p in POSTS.values() for t in p["tags"])
 TAGS = [(t, _tag_count[t.lower()]) for t in
         ["Подкасты", "Спорт", "Творчество", "СоветСтаршеклассников", "Футбол", "Память",
-         "ДвижениеПервых", "НовыйУчебныйГод", "ОбратныйОтсчёт"]]
+         "ДвижениеПервых", "НовыйУчебныйГод"]]
 
 # The dataset has no authors or comments, so these are placeholders for layout.
 AUTHOR = "Редакция «Седьмого потока»"
+COVER_CAPTION = "Избирательный участок в актовом зале лицея"
 COMMENTS = [
-    ("Полина, 10 «А»", "16 сентября, 22:10", "Поздравляем Дарью. Голосовали всем классом на второй перемене."),
-    ("Тимур, 9 «В»", "16 сентября, 22:41", "Разрыв между первым и вторым местом всего два процента — вот это интрига."),
-    ("Ольга Викторовна", "17 сентября, 08:05", "Спасибо всем кандидатам, дебаты получились по-настоящему взрослыми."),
+    ("Полина, 10 «А»", "16.09.2026, 22:10", "Поздравляем Дарью. Голосовали всем классом на второй перемене."),
+    ("Тимур, 9 «В»", "16.09.2026, 22:41", "Разрыв между первым и вторым местом всего два процента."),
+    ("Ольга Викторовна", "17.09.2026, 08:05", "Спасибо всем кандидатам, дебаты получились по-настоящему взрослыми."),
 ]
 
-# Lucide icons (lucide.dev, ISC licence), inlined so pages stay dependency-free.
-ICONS = {
-    "search": '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
-    "menu": '<path d="M4 12h16"/><path d="M4 6h16"/><path d="M4 18h16"/>',
-    "x": '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
-    "eye": '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
-    "heart": '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
-    "message": '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
-    "arrow-right": '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
-    "arrow-left": '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
-    "arrow-up-right": '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
-    "clock": '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
-    "calendar": '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
-    "user": '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
-    "mic": '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>',
-    "play": '<path d="m6 3 14 9-14 9V3z"/>',
-    "share": '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/>',
-    "log-in": '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/>',
-    "send": '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
-}
+RUBRIC_ICON = {"news": "newspaper", "episodes": "clapperboard", "podcasts": "microphone",
+               "afisha": "calendar-day", "sport": "futbol", "art": "palette",
+               "memory": "monument", "team": "people-group"}
+
+# Font Awesome Free 7 (CC BY 4.0). Only the icons used are copied to _build/icons.
+ICON_DIR = Path(__file__).parent / "icons"
+_icons = {}
 
 
-def icon(name, size=18, stroke=1.75):
-    return (f'<svg class="icon" width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" '
-            f'stroke="currentColor" stroke-width="{stroke}" stroke-linecap="round" '
-            f'stroke-linejoin="round" aria-hidden="true">{ICONS[name]}</svg>')
+def icon(name, size=16, style="solid", cls="icon"):
+    if (style, name) not in _icons:
+        svg = (ICON_DIR / style / f"{name}.svg").read_text(encoding="utf-8")
+        box = re.search(r'viewBox="([^"]+)"', svg).group(1)
+        paths = "".join(f'<path d="{d}"/>' for d in re.findall(r'<path[^>]*\sd="([^"]+)"', svg))
+        _icons[style, name] = box, paths
+    box, paths = _icons[style, name]
+    return (f'<svg class="{cls}" width="{size}" height="{size}" viewBox="{box}" '
+            f'fill="currentColor" aria-hidden="true">{paths}</svg>')
+
+
+def mark(size=24):
+    """The outlet's own mark: a seven whose bar is a wave («Седьмой поток»)."""
+    return (f'<svg class="mark" width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" '
+            f'stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" '
+            f'aria-hidden="true"><path d="M3 8q4.5-5.5 9 0t9 0L11.5 21"/></svg>')
 
 
 def img(photo, width, sizes, alt, cls="", lazy=True):
@@ -77,12 +80,6 @@ def img(photo, width, sizes, alt, cls="", lazy=True):
             f'{load} decoding="async">')
 
 
-def fonts(query):
-    return ('<link rel="preconnect" href="https://fonts.googleapis.com">'
-            '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-            f'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?{query}&display=swap">')
-
-
 def head(title, description, font_query):
     return f"""<!doctype html>
 <html lang="ru">
@@ -91,13 +88,70 @@ def head(title, description, font_query):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
-{fonts(font_query)}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?{font_query}&display=swap">
 <link rel="stylesheet" href="style.css">
+<!-- Icons: Font Awesome Free 7.3.1, fontawesome.com, CC BY 4.0 -->
 </head>"""
 
 
-def body_html(post, results):
-    """Article body. `results` renders a list of (label, percent) rows per theme."""
+def label(p):
+    return (f'<p class="label"><a href="index.html">{p["cat_name"]}</a>'
+            f'<time datetime="{p["iso"]}">{p["dmy"]}</time></p>')
+
+
+def meta(p):
+    return (f'<p class="meta"><span>{icon("eye", 14)}<span class="sr">Просмотров: </span>{p["views_fmt"]}</span>'
+            f'<span>{icon("heart", 14)}<span class="sr">Нравится: </span>{p["likes_fmt"]}</span></p>')
+
+
+def media(p, width, sizes):
+    """Cover box; posters keep their lettering, portraits are cropped from the top."""
+    if not p["photos"]:
+        return ""
+    ph = p["photos"][0]
+    kind = "poster" if p["poster"] else "portrait" if ph["portrait"] else "photo"
+    return f'<div class="media media--{kind}">{img(ph, width, sizes, p["title"])}</div>'
+
+
+def chips(tag="a"):
+    out = f'<a href="index.html" data-filter="all" aria-current="true">Все<span>{TOTAL}</span></a>'
+    return out + "".join(
+        f'<a href="?category={slug}" data-filter="{slug}">{name}<span>{CAT_COUNT[slug]}</span></a>'
+        for slug, name in CATEGORIES)
+
+
+def tags_html(tags=None):
+    items = tags if tags is not None else [t for t, _ in TAGS]
+    return '<ul class="tags">' + "".join(
+        f'<li><a href="index.html?tag={esc(t)}">#{esc(t)}</a></li>' for t in items) + "</ul>"
+
+
+def pager():
+    return f"""<nav class="pager" aria-label="Страницы">
+  <span class="pager__step" aria-disabled="true">{icon("arrow-left", 14)}Новее</span>
+  <ol>
+    <li><a href="#" aria-current="page">1</a></li>
+    <li><a href="#">2</a></li>
+    <li><a href="#">3</a></li>
+    <li aria-hidden="true">…</li>
+    <li><a href="#">{PAGES}</a></li>
+  </ol>
+  <a class="pager__step" href="#">Раньше{icon("arrow-right", 14)}</a>
+</nav>"""
+
+
+def results(rows):
+    top = max(v for _, v in rows)
+    lines = "".join(
+        f'<tr{" class=\"is-first\"" if v == top else ""}><th scope="row">{esc(name)}</th>'
+        f'<td class="results__bar"><span style="width:{v / top * 100:.0f}%"></span></td>'
+        f'<td class="results__num">{v}%</td></tr>' for name, v in rows)
+    return f'<table class="results"><caption>Итоги голосования</caption><tbody>{lines}</tbody></table>'
+
+
+def body_html(post):
     out = []
     for kind, value in post["blocks"]:
         if kind == "p":
@@ -110,6 +164,47 @@ def body_html(post, results):
             out.append(results(value))
     return "\n".join(out)
 
+
+def actions(p):
+    return f"""<div class="actions">
+  <button type="button" class="btn" data-like aria-pressed="false">{icon("heart", 16, "regular", "icon icon--off")}{icon("heart", 16, cls="icon icon--on")}Нравится <span data-like-count>{p["likes"]}</span></button>
+  <button type="button" class="btn">{icon("share-nodes", 16)}Поделиться</button>
+</div>"""
+
+
+def comments_html(submit_cls="btn btn--primary"):
+    items = "".join(
+        f'<li><p class="comment__who"><b>{esc(who)}</b><time>{when}</time></p><p>{esc(text)}</p></li>'
+        for who, when, text in COMMENTS)
+    return f"""<section class="comments" aria-labelledby="comments">
+  <h2 id="comments" class="comments__title">Комментарии <span>{len(COMMENTS)}</span></h2>
+  <ol class="comments__list">{items}</ol>
+  <form class="comments__form" action="#">
+    <label for="comment">Ваш комментарий</label>
+    <textarea id="comment" name="comment" rows="4" required></textarea>
+    <div class="comments__send">
+      <p class="hint">Комментировать могут зарегистрированные читатели</p>
+      <button type="submit" class="{submit_cls}">{icon("paper-plane", 14)}Отправить</button>
+    </div>
+  </form>
+</section>"""
+
+
+def footer_cols():
+    cats = "".join(f'<li><a href="index.html">{name}</a></li>' for _, name in CATEGORIES)
+    return f"""<nav aria-label="Все рубрики"><h2>Рубрики</h2><ul class="cols-2">{cats}</ul></nav>
+    <div><h2>Мы в сети</h2><ul>
+      <li><a href="https://vk.com/sedmoy_potok">{icon("vk", 16, "brands")}ВКонтакте</a></li>
+    </ul></div>
+    <div><h2>Аккаунт</h2><ul>
+      <li><a href="#">Войти</a></li>
+      <li><a href="#">Регистрация</a></li>
+    </ul></div>"""
+
+
+ABOUT = (f"Школьный медиацентр Лицея №7 в Рубцовске. Новостные выпуски, подкасты и репортажи "
+         f"о жизни лицея с {FOUNDED} года")
+LEGAL = "МБОУ «Лицей №7», Рубцовск, Алтайский край"
 
 # Prototype-only behaviour: mobile menu, category filter, like toggle, and one
 # retry for covers, because they are hotlinked from the VK CDN, which rate-limits.
@@ -131,8 +226,6 @@ SCRIPT = """(function () {
       event.preventDefault();
       var cat = chip.getAttribute('data-filter');
       var shown = 0;
-      var feed = document.querySelector('[data-feed]');
-      if (feed) feed.toggleAttribute('data-filtered', cat !== 'all');
       chips.forEach(function (c) { c.setAttribute('aria-current', c === chip ? 'true' : 'false'); });
       items.forEach(function (item) {
         var match = cat === 'all' || item.getAttribute('data-cat') === cat;

@@ -182,6 +182,8 @@ def parse_body(raw, title):
 
 def excerpt(blocks, limit=170):
     text = next((b[1] for b in blocks if b[0] == "p"), "")
+    # Summaries are interface text: a closing exclamation mark becomes a full stop.
+    text = text[:-1] + "." if text.endswith("!") else text
     if len(text) <= limit:
         return text
     return text[:limit].rsplit(" ", 1)[0].rstrip(",.:;— ") + "…"
@@ -217,7 +219,7 @@ def load_posts():
             when=when, iso=when.isoformat(timespec="minutes"),
             date=f"{when.day} {MONTHS[when.month - 1]} {when.year}",
             day=f"{when.day} {MONTHS[when.month - 1]}",
-            stamp=when.strftime("%d.%m.%y"), time=when.strftime("%H:%M"),
+            dmy=when.strftime("%d.%m.%Y"), time=when.strftime("%H:%M"),
             views=raw["views"], likes=raw["likes"],
             views_fmt=num(raw["views"]), likes_fmt=num(raw["likes"]),
             photos=[parse_photo(u) for u in raw["photos"]],

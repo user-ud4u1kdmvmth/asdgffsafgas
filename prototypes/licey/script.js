@@ -16,8 +16,6 @@
       event.preventDefault();
       var cat = chip.getAttribute('data-filter');
       var shown = 0;
-      var feed = document.querySelector('[data-feed]');
-      if (feed) feed.toggleAttribute('data-filtered', cat !== 'all');
       chips.forEach(function (c) { c.setAttribute('aria-current', c === chip ? 'true' : 'false'); });
       items.forEach(function (item) {
         var match = cat === 'all' || item.getAttribute('data-cat') === cat;

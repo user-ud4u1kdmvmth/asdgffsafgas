@@ -3,7 +3,7 @@
 
     python3 prototypes/_build/build.py
 
-Each direction folder (polosa, stengazeta, efir) gets index.html, article.html
+Each direction folder (studio, licey, lenta) gets index.html, article.html
 and script.js next to its hand-written style.css.
 """
 import importlib
@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import kit  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[1]
-THEMES = ["polosa", "stengazeta", "efir"]
+THEMES = ["studio", "licey", "lenta"]
 
 
 def main():
